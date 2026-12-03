@@ -1,0 +1,649 @@
+% !TEX program = xelatex
+% ============================================================================
+% DOCUMENTO DE ANALISIS DE REQUISITOS (SRS - IEEE 830)
+% Sistema de Gestion Academica Universitaria (my.harvard)
+% Autor: Seidy Alcantara
+% Identidad editorial fiel a Harvard / my.harvard:
+%   Tipografia: Playfair Display (editorial) + Inter (UI/cuerpo) + JetBrains Mono (SQL)
+%   Paleta: Harvard Crimson (#A51C30), Harvard Black (#1A1A1A), Ink (#111827), Parchment (#F9F8F4)
+% Compilador recomendado en Overleaf: XeLaTeX (tambien compila en pdfLaTeX).
+% ============================================================================
+
+\documentclass[11pt, letterpaper]{article}
+
+\usepackage{iftex}
+\usepackage[spanish, es-tabla]{babel}
+\usepackage[margin=0.95in, top=1.1in, bottom=1.05in, headheight=15pt, footskip=28pt]{geometry}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{positioning, shapes.geometric, arrows.meta, shadows, fit, calc}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{titlesec}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{needspace}
+
+% ----------------------------------------------------------------------------
+% 1. TIPOGRAFIA IDENTICA AL PORTAL WEB (Playfair Display + Inter + JetBrains Mono)
+% ----------------------------------------------------------------------------
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage[sfdefault, regular, medium, semibold, bold]{inter}
+  \usepackage{ebgaramond}
+  \usepackage[scaled=0.86]{inconsolata}
+  \newcommand{\displayfont}{\fontfamily{EBGaramond-LF}\selectfont}
+\else
+  \usepackage{fontspec}
+  \defaultfontfeatures{Ligatures=TeX}
+  % Fuente de cuerpo: Inter (--font-sans en index.css)
+  \IfFontExistsTF{Inter}{
+    \setmainfont{Inter}[
+      Scale=0.93,
+      BoldFont={* Bold},
+      ItalicFont={* Italic},
+      BoldItalicFont={* Bold Italic}
+    ]
+    \setsansfont{Inter}[Scale=0.93]
+  }{
+    \IfFontExistsTF{TeX Gyre Heros}{
+      \setmainfont{TeX Gyre Heros}[Scale=0.93]
+      \setsansfont{TeX Gyre Heros}[Scale=0.93]
+    }{
+      \setmainfont{Latin Modern Sans}
+    }
+  }
+  % Fuente editorial: Playfair Display (--font-serif en index.css)
+  \IfFontExistsTF{Playfair Display}{
+    \newfontfamily\displayfont{Playfair Display}[
+      BoldFont={* Bold},
+      ItalicFont={* Italic},
+      BoldItalicFont={* Bold Italic}
+    ]
+  }{
+    \IfFontExistsTF{EB Garamond}{
+      \newfontfamily\displayfont{EB Garamond}
+    }{
+      \IfFontExistsTF{Georgia}{
+        \newfontfamily\displayfont{Georgia}
+      }{
+        \newfontfamily\displayfont{TeX Gyre Termes}
+      }
+    }
+  }
+  % Fuente monoespaciada: JetBrains Mono (--font-mono en index.css)
+  \IfFontExistsTF{JetBrains Mono}{
+    \setmonofont{JetBrains Mono}[Scale=0.83]
+  }{
+    \IfFontExistsTF{Fira Mono}{
+      \setmonofont{Fira Mono}[Scale=0.85]
+    }{
+      \setmonofont{Latin Modern Mono}[Scale=0.88]
+    }
+  }
+\fi
+
+% ----------------------------------------------------------------------------
+% 2. PALETA INSTITUCIONAL HARVARD (index.css)
+% ----------------------------------------------------------------------------
+\definecolor{crimson}{HTML}{A51C30}        % Harvard Crimson oficial
+\definecolor{crimsonDark}{HTML}{7A1222}    % Crimson profundo
+\definecolor{crimsonLight}{HTML}{FAF2F3}   % Tinte pergamino-carmesi sutil
+\definecolor{crimsonBorder}{HTML}{E7B8C0}  % Borde carmesi fino
+\definecolor{harvardBlack}{HTML}{1A1A1A}   % Barra superior my.harvard
+\definecolor{ink}{HTML}{111827}            % Texto principal
+\definecolor{textSec}{HTML}{4B5563}        % Texto secundario
+\definecolor{textMuted}{HTML}{6B7280}      % Notas y metadatos
+\definecolor{surface}{HTML}{F8FAFC}        % Superficie fria sutil
+\definecolor{parchment}{HTML}{F9F8F4}      % Pergamino editorial Harvard
+\definecolor{borderSubtle}{HTML}{E2E4E8}   % Lineas divisorias finas
+\definecolor{codeBg}{HTML}{F3F4F6}
+
+\color{ink}
+\setstretch{1.2}
+\setlength{\parskip}{5.5pt}
+\setlength{\parindent}{0pt}
+
+% ----------------------------------------------------------------------------
+% 3. METADATOS PDF E HIPERVINCULOS
+% ----------------------------------------------------------------------------
+\hypersetup{
+  colorlinks=true,
+  linkcolor=crimson,
+  urlcolor=crimson,
+  citecolor=crimson,
+  pdftitle={Sistema de Gestion Academica Universitaria - Analisis de Requisitos},
+  pdfauthor={Seidy Alcantara},
+  pdfsubject={Especificacion de Requisitos de Software (IEEE 830) - my.harvard}
+}
+
+% ----------------------------------------------------------------------------
+% 4. TITULOS EDITORIALES HARVARD (Playfair Display + Filete Carmesi)
+% ----------------------------------------------------------------------------
+\titleformat{\section}
+  {\Large\displayfont\bfseries\color{ink}}
+  {\color{crimson}\thesection\hspace{0.55em}{\color{borderSubtle}\rule[-0.15ex]{0.7pt}{1.05em}}\hspace{0.55em}}
+  {0pt}
+  {}
+  [\vspace{3.5pt}{\color{crimson}\rule{1.8cm}{1.2pt}}{\color{borderSubtle}\rule{\dimexpr\textwidth-1.8cm\relax}{0.45pt}}]
+\titlespacing*{\section}{0pt}{20pt}{9pt}
+
+\titleformat{\subsection}
+  {\large\displayfont\bfseries\color{ink}}
+  {\color{crimson}\thesubsection\hspace{0.5em}}
+  {0pt}
+  {}
+\titlespacing*{\subsection}{0pt}{14pt}{5pt}
+
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{crimsonDark}}
+  {\thesubsubsection\hspace{0.45em}}
+  {0pt}
+  {}
+\titlespacing*{\subsubsection}{0pt}{10pt}{3pt}
+
+% ----------------------------------------------------------------------------
+% 5. ENCABEZADO Y PIE DE PAGINA EDITORIAL (Fiel a Harvard Press / my.harvard)
+% ----------------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{borderSubtle}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancyhead[L]{%
+  {\footnotesize\displayfont\bfseries\color{harvardBlack}my.}{\footnotesize\displayfont\bfseries\color{crimson}harvard}%
+}
+\fancyhead[R]{%
+  {\scriptsize\displayfont\itshape\color{textMuted}Documento de An\'alisis de Requisitos}%
+}
+
+\fancyfoot[L]{%
+  \raisebox{0.5pt}{\color{crimson}\rule{10pt}{0.7pt}}\hspace{0.55em}%
+  {\footnotesize\color{textMuted}Seidy Alc\'antara}%
+}
+\fancyfoot[C]{}
+\fancyfoot[R]{%
+  {\small\displayfont\bfseries\color{crimson}\thepage}%
+  {\footnotesize\color{textMuted}\,/\,\pageref{LastPage}}%
+}
+
+% ----------------------------------------------------------------------------
+% 6. COMPONENTES EDITORIALES Y ESCUDO VECTORIAL HARVARD
+% ----------------------------------------------------------------------------
+\newtcolorbox{harvardNote}[2][]{
+  enhanced,
+  breakable,
+  colback=parchment,
+  colframe=borderSubtle,
+  borderline west={2.4pt}{0pt}{crimson},
+  arc=2pt,
+  boxrule=0.45pt,
+  left=12pt, right=12pt, top=9pt, bottom=9pt,
+  fonttitle=\displayfont\bfseries\normalsize\color{crimsonDark},
+  colbacktitle=parchment,
+  coltitle=crimsonDark,
+  boxed title style={empty},
+  attach boxed title to top left={yshift=-1mm, xshift=2mm},
+  title={#2},
+  #1
+}
+
+\newtcolorbox{formulaBox}[1][]{
+  enhanced,
+  breakable,
+  colback=parchment,
+  colframe=borderSubtle,
+  borderline north={1.2pt}{0pt}{crimson},
+  arc=2pt,
+  boxrule=0.45pt,
+  left=12pt, right=12pt, top=10pt, bottom=10pt,
+  #1
+}
+
+\newcommand{\badgeAlta}{\colorbox{crimsonLight}{\color{crimson}\bfseries\scriptsize\,ALTA\,}}
+\newcommand{\badgeMedia}{\colorbox{surface}{\color{textSec}\bfseries\scriptsize\,MEDIA\,}}
+\newcommand{\codepill}[1]{\colorbox{codeBg}{\ttfamily\footnotesize\color{ink}\,#1\,}}
+
+% Escudo heraldico minimalista (Veritas) inspirado en el portal web
+\newcommand{\HarvardShieldIcon}[1][1.0]{%
+  \begin{tikzpicture}[scale=#1, baseline=-0.5ex]
+    \path[fill=crimson, draw=crimsonDark, line width=0.55pt]
+      (-0.68,0.78) -- (0.68,0.78) -- (0.68,0.06)
+      .. controls (0.68,-0.46) and (0.30,-0.80) .. (0,-0.98)
+      .. controls (-0.30,-0.80) and (-0.68,-0.46) .. (-0.68,0.06) -- cycle;
+    % Borde interior fino
+    \path[draw=white!65!crimson, line width=0.3pt]
+      (-0.60,0.70) -- (0.60,0.70) -- (0.60,0.08)
+      .. controls (0.60,-0.38) and (0.26,-0.69) .. (0,-0.86)
+      .. controls (-0.26,-0.69) and (-0.60,-0.38) .. (-0.60,0.08) -- cycle;
+    % Tres libros abiertos (Veritas)
+    \fill[white, rounded corners=0.5pt] (-0.43,0.22) rectangle (-0.07,0.52);
+    \fill[white, rounded corners=0.5pt] (0.07,0.22) rectangle (0.43,0.52);
+    \fill[white, rounded corners=0.5pt] (-0.18,-0.36) rectangle (0.18,-0.06);
+    \draw[crimson, line width=0.35pt] (-0.25,0.22) -- (-0.25,0.52);
+    \draw[crimson, line width=0.35pt] (0.25,0.22) -- (0.25,0.52);
+    \draw[crimson, line width=0.35pt] (0,-0.36) -- (0,-0.06);
+  \end{tikzpicture}%
+}
+
+\setlist[itemize]{leftmargin=1.4em, itemsep=3pt, topsep=3.5pt}
+\setlist[enumerate]{leftmargin=1.5em, itemsep=3pt, topsep=3.5pt}
+
+% ============================================================================
+\begin{document}
+
+% ============================================================================
+% PORTADA EDITORIAL HARVARD (Centrada, limpia y sobria)
+% ============================================================================
+\begin{titlepage}
+  \thispagestyle{empty}
+  \begin{tikzpicture}[remember picture, overlay]
+    % Cabecera superior fina estilo my.harvard
+    \fill[harvardBlack] (current page.north west) rectangle ([yshift=-1.35cm]current page.north east);
+    \fill[crimson] ([yshift=-1.35cm]current page.north west) rectangle ([yshift=-1.45cm]current page.north east);
+    \node[anchor=west] at ([xshift=0.95in, yshift=-0.68cm]current page.north west) {%
+      {\displayfont\bfseries\large\color{white}my.}{\displayfont\mdseries\large\color{white!88!crimson}harvard}%
+    };
+    \node[anchor=east] at ([xshift=-0.95in, yshift=-0.68cm]current page.north east) {%
+      {\scriptsize\color{white!78!black}\MakeUppercase{Especificaci\'on de Requisitos}}%
+    };
+    % Linea inferior sobria y limpia
+    \draw[borderSubtle, line width=0.45pt]
+      ([xshift=0.95in, yshift=1.45cm]current page.south west) -- ([xshift=-0.95in, yshift=1.45cm]current page.south east);
+    \draw[crimson, line width=1.1pt]
+      ([xshift=-1.1cm, yshift=1.45cm]current page.south) -- ([xshift=1.1cm, yshift=1.45cm]current page.south);
+    \node[anchor=center] at ([yshift=0.95cm]current page.south) {%
+      {\footnotesize\color{textMuted}Rep\'ublica Dominicana \quad\color{crimson}$\cdot$\color{textMuted}\quad Noviembre 2026}%
+    };
+  \end{tikzpicture}%
+  \vspace*{\fill}
+  \begin{center}
+    \HarvardShieldIcon[1.15]
+
+    \vspace{0.75cm}
+
+    {\footnotesize\bfseries\color{crimson}\MakeUppercase{Documento de An\'alisis de Requisitos}}
+
+    \vspace{0.55cm}
+
+    % NOMBRE DEL PROYECTO EN GRANDE EN EL CENTRO DE LA PAGINA
+    {\fontsize{36}{44}\selectfont\displayfont\bfseries\color{ink}
+      Sistema de Gesti\'on\\[0.14cm]
+      Acad\'emica Universitaria\par}
+
+    \vspace{0.35cm}
+
+    {\Large\displayfont\itshape\color{crimson}
+      Portal Estudiantil my.harvard\par}
+
+    \vspace{0.65cm}
+
+    % Ornamento editorial carmesi centrado
+    {\color{borderSubtle}\rule{2.4cm}{0.5pt}}\hspace{0.4cm}{\color{crimson}\rule{1.2cm}{1.6pt}}\hspace{0.4cm}{\color{borderSubtle}\rule{2.4cm}{0.5pt}}
+
+    \vspace{0.75cm}
+
+    \begin{minipage}{0.76\textwidth}
+      \centering
+      \normalsize\color{textSec}
+      Especificaci\'on formal de requisitos funcionales, arquitectura de servicios, dise\~no de datos y m\'odulos institucionales del portal universitario.
+    \end{minipage}
+
+    \vspace{1.55cm}
+
+    % BLOQUE DE AUTORIA
+    {\scriptsize\bfseries\color{crimson}\MakeUppercase{Autor}}
+
+    \vspace{0.25cm}
+
+    {\fontsize{20}{25}\selectfont\displayfont\bfseries\color{ink}
+      Seidy Alc\'antara\par}
+
+    \vspace{0.35cm}
+
+    {\small\color{textMuted}Versi\'on 1.0}
+  \end{center}
+  \vspace*{\fill}
+\end{titlepage}
+
+% ============================================================================
+% INDICE GENERAL
+% ============================================================================
+\renewcommand{\contentsname}{\displayfont Contenido}
+\tableofcontents
+\vspace{0.45cm}
+{\color{borderSubtle}\rule{\textwidth}{0.5pt}}
+\clearpage
+
+% ============================================================================
+% SECCION 1: PROPOSITO Y VISION INSTITUCIONAL
+% ============================================================================
+\section{Prop\'osito y Alcance del Sistema}
+
+\subsection{Visi\'on General}
+Las universidades contempor\'aneas demandan ecosistemas digitales que integren registro acad\'emico, ubicaci\'on f\'isica de instalaciones y atenci\'on estudiantil inmediata dentro de una sola experiencia coherente. Este documento establece la \textbf{Especificaci\'on de Requisitos de Software (SRS)} bajo el est\'andar \textbf{IEEE 830} para el \textbf{Sistema de Gesti\'on Acad\'emica Universitaria (\texttt{my.harvard})}, una plataforma web inspirada en la sobriedad editorial de los portales acad\'emicos de clase mundial y construida sobre una arquitectura distribuida de microservicios en \textbf{Java y Spring Boot}.
+
+\subsection{Pilares Funcionales de la Plataforma}
+El sistema articula la operaci\'on diaria de estudiantes, docentes y personal de registro mediante cuatro capacidades integradas:
+\begin{itemize}
+  \item \textbf{Experiencia Acad\'emica Centralizada:} B\'usqueda avanzada de cursos, selecci\'on e inscripci\'on mediante carrito (\textit{Crimson Cart}), horario semanal, historial de calificaciones parciales, rueda din\'amica de avance curricular, finanzas estudiantiles, panel docente y consola administrativa.
+  \item \textbf{Integraci\'on con Probus Academy:} Autenticaci\'on delegada contra el portal oficial \texttt{academy.icda.edu.do} que sincroniza el perfil del estudiante, sus asignaturas, horarios, aulas, notas parciales (\texttt{P1/P2/PA/AS}), \'indice acumulado, cr\'editos, balance financiero (\texttt{DOP}) y el Calendario Administrativo UNICDA hacia PostgreSQL mediante \codepill{sp\_probus\_sync}, sin solicitar ni almacenar contrase\~nas.
+  \item \textbf{Geolocalizaci\'on de Recintos y Aulas:} Microservicio dedicado a la gesti\'on geoespacial de los recintos universitarios (\textbf{Sede Central Santo Domingo} y \textbf{Recinto Santiago}), c\'alculo exacto de proximidad mediante la f\'ormula de Haversine y cruce autom\'atico entre las materias inscritas del estudiante y su ubicaci\'on en el campus.
+  \item \textbf{Asistente Institucional con Inteligencia Artificial:} Agente conversacional impulsado por \textbf{Google Gemini (\texttt{gemini-3.5-flash-lite})} y gobernado por tres capas de restricci\'on de dominio, dise\~nado para atender consultas sobre horarios, aulas, calificaciones, balance, procesos administrativos, fechas de retiro y anuncios oficiales.
+\end{itemize}
+
+\subsection{Convenciones y T\'erminos Clave}
+\begin{itemize}
+  \item \textbf{API Gateway (\texttt{:8080}):} Punto \'unico de entrada HTTP/REST que enruta las peticiones \texttt{/api/**} hacia cada microservicio y aplica pol\'iticas de origen cruzado (CORS).
+  \item \textbf{Persistencia v\'ia Stored Procedures:} Todas las operaciones CRUD y sincronizaciones transaccionales sobre PostgreSQL se ejecutan exclusivamente invocando procedimientos y funciones PL/pgSQL almacenados.
+  \item \textbf{Guardrail de Dominio:} Conjunto de reglas deterministas y directrices de sistema que confinan las respuestas del modelo de IA al \'ambito acad\'emico e institucional verificado.
+\end{itemize}
+
+% ============================================================================
+% SECCION 2: ARQUITECTURA DISTRIBUIDA Y ACTORES
+% ============================================================================
+\clearpage
+\section{Arquitectura del Sistema y Perfiles de Usuario}
+
+\subsection{Topolog\'ia de Microservicios}
+Con el prop\'osito de garantizar aislamiento de fallos, escalabilidad independiente y claridad estructural, el backend se descompone en cuatro servicios Java/Spring Boot coordinados detr\'as de un API Gateway. La persistencia descansa sobre una instancia relacional de PostgreSQL 14+ accedida mediante procedimientos almacenados, mientras que la inferencia conversacional delega de forma controlada en la API de Google Gemini.
+
+\vspace{0.2cm}
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.72cm and 1.0cm,
+  box/.style={
+    rectangle, rounded corners=3pt, draw=borderSubtle, fill=white,
+    minimum width=3.25cm, minimum height=0.98cm, align=center, font=\footnotesize
+  },
+  darkbox/.style={
+    rectangle, rounded corners=3pt, draw=harvardBlack, fill=harvardBlack,
+    text=white, minimum width=3.55cm, minimum height=0.98cm, align=center, font=\footnotesize\bfseries
+  },
+  crimsonbox/.style={
+    rectangle, rounded corners=3pt, draw=crimson, fill=crimsonLight,
+    text=crimsonDark, minimum width=3.35cm, minimum height=0.98cm, align=center, font=\footnotesize\bfseries
+  },
+  dbbox/.style={
+    cylinder, shape border rotate=90, aspect=0.25, draw=crimsonDark, fill=parchment,
+    minimum width=4.8cm, minimum height=1.12cm, align=center, font=\footnotesize\bfseries
+  },
+  arr/.style={-{Stealth[length=2.2mm]}, thick, color=textSec},
+  dasharr/.style={-{Stealth[length=2.2mm]}, thick, dashed, color=crimson}
+]
+  % Nivel 1: Cliente Web y Probus
+  \node[darkbox] (web) {Crimson Portal Web (\texttt{web/})\\{\scriptsize\normalfont Puerto 3000 $\cdot$ Interfaz Biling\"ue}};
+  \node[crimsonbox, right=2.0cm of web] (probus) {Probus Academy (Externo)\\{\scriptsize\normalfont academy.icda.edu.do + Bridge}};
+
+  % Nivel 2: API Gateway
+  \node[box, draw=crimson, line width=0.9pt, below=0.75cm of web] (gw) {\textbf{crimson-gateway (Spring Boot)}\\{\scriptsize Puerto 8080 $\cdot$ Enrutamiento + CORS}};
+
+  % Nivel 3: 3 Microservicios de dominio
+  \node[box, below left=0.82cm and 1.1cm of gw] (geo) {\textbf{crimson-campus}\\{\scriptsize Java / Spring Boot $\cdot$ :8081}\\{\scriptsize Recintos, GPS y Aulas}};
+  \node[box, below=0.82cm of gw] (acad) {\textbf{crimson-academics}\\{\scriptsize Java / Spring Boot $\cdot$ :8082}\\{\scriptsize CRUDs + ProbusSync}};
+  \node[box, below right=0.82cm and 1.1cm of gw] (ai) {\textbf{crimson-assistant}\\{\scriptsize :8083 $\cdot$ Asistente IA}\\{\scriptsize Contexto + Calendario}};
+
+  % Nivel 4: PostgreSQL y Gemini
+  \node[dbbox, below=0.92cm of acad] (db) {PostgreSQL 14+ (\texttt{crimson\_portal})\\{\scriptsize\normalfont 9 Tablas $\cdot$ 8 \'Indices $\cdot$ 12 Stored Procedures}};
+  \node[crimsonbox, below=0.92cm of ai, minimum width=3.15cm] (gemini) {Google Gemini API\\{\scriptsize\normalfont\texttt{gemini-3.5-flash-lite}}};
+
+  % Conexiones
+  \draw[arr] (web) -- (gw);
+  \draw[dasharr] (probus) |- node[pos=0.72, above, font=\scriptsize\color{crimson}]{\texttt{POST /api/probus/sync}} (gw);
+  \draw[arr] (gw) -- (geo);
+  \draw[arr] (gw) -- (acad);
+  \draw[arr] (gw) -- (ai);
+  \draw[arr] (geo) |- (db);
+  \draw[arr] (acad) -- (db);
+  \draw[arr] (ai) -- (gemini);
+  \draw[arr] (ai.south west) -- ++(0,-0.38) -| (db.east);
+\end{tikzpicture}
+\end{center}
+\vspace{0.1cm}
+
+\needspace{7.5cm}
+\subsection{Actores y Responsabilidades}
+\vspace{4pt}
+{\renewcommand{\arraystretch}{1.28}
+\noindent\begin{tabularx}{\textwidth}{@{}>{\bfseries\color{ink}\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}X@{}}
+  \toprule
+  \rowcolor{harvardBlack}\color{white}Perfil de Usuario & \color{white}\bfseries Alcance Operativo dentro del Portal \\
+  \midrule
+  Estudiante (Local) & Explora el cat\'alogo acad\'emico, gestiona su \textit{Crimson Cart}, consulta calificaciones, visualiza su avance curricular, ubica aulas por GPS e interact\'ua con el Asistente IA. \\
+  \rowcolor{parchment}
+  Estudiante (Probus) & Inicia sesi\'on directamente en Probus Academy para cargar autom\'aticamente sus materias reales, docentes, aulas, parciales (\texttt{P1/P2/PA/AS}), \'indice, balance en \texttt{DOP} y el Calendario UNICDA 2026-3. \\
+  Docente / Profesor & Administra sus secciones asignadas, registra calificaciones oficiales mediante \texttt{sp\_grade\_upsert}, controla asistencia y verifica sus aulas asignadas. \\
+  \rowcolor{parchment}
+  Administrador & Ejecuta el ciclo CRUD completo de estudiantes (\texttt{sp\_student\_*}) y aulas geolocalizadas (\texttt{sp\_classroom\_*}), supervisa r\'ecords acad\'emicos y publica comunicados institucionales. \\
+  \bottomrule
+\end{tabularx}\par}
+
+% ============================================================================
+% SECCION 3: REQUISITOS FUNCIONALES
+% ============================================================================
+\clearpage
+\section{Requisitos Funcionales (RF)}
+
+\renewcommand{\arraystretch}{1.32}
+\begin{longtable}{@{}>{\bfseries\color{crimson}\raggedright\arraybackslash}p{1.35cm} >{\bfseries\color{ink}\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{8.75cm} >{\centering\arraybackslash}p{1.5cm}@{}}
+  \toprule
+  \rowcolor{harvardBlack}\color{white}ID & \color{white}Requisito & \color{white}\bfseries Especificaci\'on Funcional & \color{white}\bfseries Prioridad \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \rowcolor{harvardBlack}\color{white}ID & \color{white}Requisito & \color{white}\bfseries Especificaci\'on Funcional & \color{white}\bfseries Prioridad \\
+  \midrule
+  \endhead
+  \bottomrule
+  \endfoot
+
+  RF-01 & Autenticaci\'on y Roles & Soportar acceso institucional (\texttt{HarvardKey}), registro de nuevas cuentas y segmentaci\'on de vistas seg\'un rol (\texttt{student}, \texttt{professor}, \texttt{admin}). & \badgeAlta \\
+  \rowcolor{parchment}
+  RF-02 & Acceso con Probus & Abrir \texttt{academy.icda.edu.do/login?fromPortal=true}, sincronizar los datos reales de cualquier estudiante autenticado v\'ia \texttt{POST /api/probus/sync}, cerrar la pesta\~na auxiliar y cargar \texttt{/dashboard?synced=true}. & \badgeAlta \\
+  RF-03 & CRUD de Estudiantes (SQL SP) & Ejecutar creaci\'on, b\'usqueda por matr\'icula, listado, actualizaci\'on y baja l\'ogica de estudiantes a trav\'es de los procedimientos \texttt{sp\_student\_*} en PostgreSQL. & \badgeAlta \\
+  \rowcolor{parchment}
+  RF-04 & Cat\'alogo y \textit{Crimson Cart} & Filtrar la oferta acad\'emica por per\'iodo, facultad, departamento y palabras clave; administrar favoritos, carrito de selecci\'on e inscripci\'on directa al horario. & \badgeAlta \\
+  RF-05 & Horario e Inscripciones & Desplegar asignaturas inscritas con secci\'on, cr\'editos, docente, d\'ias, horario y aula, permitiendo retiros e intercambios de secci\'on. & \badgeAlta \\
+  \rowcolor{parchment}
+  RF-06 & Calificaciones e Historial & Presentar historial acad\'emico y asignaturas activas con desglose de evaluaciones (\texttt{P1}, \texttt{P2}, \texttt{PA}, \texttt{AS}, nota final y literal) y generaci\'on de r\'ecord no oficial. & \badgeAlta \\
+  RF-07 & Progreso de Grado y \textit{What-If} & Graficar en rueda SVG el porcentaje exacto de cr\'editos aprobados, en curso y pendientes respecto al total real de la carrera, incluyendo simulaci\'on \textit{What-If}. & \badgeMedia \\
+  \rowcolor{parchment}
+  RF-08 & API Geolocalizaci\'on de Aulas & Gestionar recintos de \textbf{Santo Domingo} y \textbf{Santiago}, ejecutar CRUD de aulas (\texttt{sp\_classroom\_*}), capturar GPS real, calcular distancias con Haversine y mostrar mapa interactivo de las aulas inscritas. & \badgeAlta \\
+  RF-09 & Asistente Institucional con IA & Responder consultas sobre horarios, aulas, docentes, calificaciones, \'indice, balance, procesos y anuncios mediante \textbf{Google Gemini (\texttt{gemini-3.5-flash-lite})} bloqueando temas fuera de alcance. & \badgeAlta \\
+  \rowcolor{parchment}
+  RF-10 & Calendario Acad\'emico UNICDA & Cargar el Calendario Administrativo UNICDA (Septiembre--Diciembre 2026 y Per\'iodo 2027-1) en el panel principal y en el Asistente IA cuando el estudiante inicia sesi\'on mediante Probus. & \badgeMedia \\
+  RF-11 & Cuenta Estudiantil y Balance & Visualizar balance pendiente, monto vencido, proporci\'on de deuda y pagos, respetando la moneda real (\texttt{DOP}) sincronizada desde Probus. & \badgeMedia \\
+  \rowcolor{parchment}
+  RF-12 & Operaci\'on Docente & Permitir al profesor consultar sus clases asignadas, publicar notas (\texttt{sp\_grade\_upsert}) y llevar control de asistencia. & \badgeMedia \\
+  RF-13 & Consola Administrativa & Habilitar la gesti\'on del directorio estudiantil, mantenimiento de recintos y aulas, auditor\'ia de notas y publicaci\'on de anuncios institucionales. & \badgeMedia \\
+  \rowcolor{parchment}
+  RF-14 & Interfaz Biling\"ue (EN / ES) & Conmutar de forma inmediata toda la interfaz web y las respuestas del Asistente IA entre Espa\~nol e Ingl\'es. & \badgeMedia \\
+\end{longtable}
+
+% ============================================================================
+% SECCION 4: REQUISITOS NO FUNCIONALES
+% ============================================================================
+\clearpage
+\section{Requisitos No Funcionales (RNF)}
+
+\begin{harvardNote}{Est\'andares de Arquitectura, Seguridad y Calidad}
+\begin{itemize}
+  \item \textbf{RNF-01 — Desacoplamiento en Microservicios:} Separaci\'on en cuatro servicios Spring Boot aut\'onomos (\texttt{crimson-gateway}, \texttt{crimson-campus}, \texttt{crimson-academics}, \texttt{crimson-assistant}) comunicados mediante contratos HTTP/REST en JSON.
+  \item \textbf{RNF-02 — Persistencia Exclusiva por Stored Procedures:} Toda operaci\'on de escritura, lectura y sincronizaci\'on en PostgreSQL reside en procedimientos y funciones PL/pgSQL (\texttt{db/02-procedures.sql}), garantizando integridad referencial y control transaccional.
+  \item \textbf{RNF-03 — Rendimiento e Indexaci\'on SQL:} Definici\'on de 8 \'indices estrat\'egicos en PostgreSQL (parciales y compuestos), destacando la indexaci\'on geoespacial sobre coordenadas de aulas (\texttt{latitude, longitude}) y consultas frecuentes por matr\'icula y per\'iodo.
+  \item \textbf{RNF-04 — Seguridad de Credenciales y Acceso:} Las credenciales de IA se gestionan \'unicamente del lado del servidor mediante ADC o variables de entorno (\texttt{.env} excluido del control de versiones). El portal jam\'as solicita ni persiste contrase\~nas externas.
+  \item \textbf{RNF-05 — Gobernanza del Modelo de IA:} Control en tres capas: filtro previo de dominio con l\'imite de 20 solicitudes/minuto, \texttt{systemInstruction} anclada al contexto estructurado del estudiante y generaci\'on determinista (\texttt{temperature = 0.15}, \texttt{maxOutputTokens = 900}, \texttt{thinkingLevel = MINIMAL}).
+  \item \textbf{RNF-06 — Fidelidad Est\'etica y Usabilidad:} Dise\~no responsive de rigor editorial inspirado en \texttt{my.harvard}, combinando \textit{Playfair Display}, \textit{Inter} y \textit{JetBrains Mono} sobre una paleta sobria centrada en \textit{Harvard Crimson}.
+\end{itemize}
+\end{harvardNote}
+
+% ============================================================================
+% SECCION 5: CONTRATO DE SERVICIOS REST
+% ============================================================================
+\clearpage
+\section{Arquitectura de Microservicios y Contrato REST}
+\vspace{4pt}
+{\renewcommand{\arraystretch}{1.32}
+\noindent\begin{tabularx}{\textwidth}{@{}>{\bfseries\color{ink}\raggedright\arraybackslash}p{3.6cm} >{\raggedright\arraybackslash}p{2.45cm} >{\centering\arraybackslash}p{1.35cm} >{\raggedright\arraybackslash}X@{}}
+  \toprule
+  \rowcolor{harvardBlack}\color{white}Servicio & \color{white}\bfseries Tecnolog\'ia & \color{white}\bfseries Puerto & \color{white}\bfseries Rutas y Endpoints Principales \\
+  \midrule
+  \texttt{crimson-portal-web} & React 18 & \texttt{3000} & \texttt{/}, \texttt{/courses}, \texttt{/login}, \texttt{/new-user-registration}, \texttt{/dashboard?synced=true} \\
+  \rowcolor{parchment}
+  \texttt{crimson-gateway} & Java 21 / Spring & \texttt{8080} & Enrutamiento \texttt{/api/campus/**}, \texttt{/api/academic/**}, \texttt{/api/probus/**}, \texttt{/api/assistant/**} \\
+  \texttt{crimson-campus} & Java 21 / Spring & \texttt{8081} & \texttt{GET /api/campus/campuses/\{id\}/classrooms}, \texttt{GET /api/campus/proximity}, CRUD \texttt{/api/campus/classrooms} \\
+  \rowcolor{parchment}
+  \texttt{crimson-academics} & Java 21 / Spring & \texttt{8082} & CRUD \texttt{/api/academic/students}, \texttt{/api/academic/grades}, \texttt{POST /api/probus/sync} \\
+  \texttt{crimson-assistant} & Java 21 / Node & \texttt{8083} & \texttt{POST /api/assistant/chat}, \texttt{GET /api/assistant/health} \\
+  \bottomrule
+\end{tabularx}\par}
+
+% ============================================================================
+% SECCION 6: BASE DE DATOS SQL Y STORED PROCEDURES
+% ============================================================================
+\clearpage
+\section{Dise\~no Relacional y Cat\'alogo de SQL Stored Procedures}
+
+\subsection{Esquema Normalizado e \'Indices (\texttt{db/01-schema.sql})}
+La base de datos \codepill{crimson\_portal} en PostgreSQL 14+ estructura el dominio universitario en \textbf{9 tablas relacionales}:
+\codepill{campuses}, \codepill{buildings}, \codepill{classrooms}, \codepill{students}, \codepill{courses}, \codepill{enrollments}, \codepill{grades} (con columna generada almacenada \texttt{final\_score}), \codepill{announcements} y \codepill{faq\_entries}.
+
+Sobre estas tablas operan \textbf{8 \'indices de alto rendimiento}, incluyendo \'indices parciales (\texttt{WHERE active = TRUE}) e \'indice compuesto de geolocalizaci\'on (\texttt{idx\_classrooms\_coordinates(latitude, longitude)}).
+
+\needspace{12cm}
+\subsection{Procedimientos Almacenados CRUD (\texttt{db/02-procedures.sql})}
+\vspace{4pt}
+{\renewcommand{\arraystretch}{1.2}
+\footnotesize
+\noindent\begin{tabularx}{\textwidth}{@{}>{\ttfamily\color{crimsonDark}\raggedright\arraybackslash}p{4.8cm} >{\bfseries\raggedright\arraybackslash}p{1.9cm} >{\raggedright\arraybackslash}X@{}}
+  \toprule
+  \rowcolor{harvardBlack}\color{white}\sffamily\bfseries Procedimiento / Funci\'on & \color{white}\sffamily\bfseries Operaci\'on & \color{white}\sffamily\bfseries Responsabilidad Transaccional \\
+  \midrule
+  sp\_student\_create & CREATE & Inserta un estudiante y devuelve su identificador (\texttt{INOUT p\_new\_id}). \\
+  \rowcolor{parchment}
+  sp\_student\_get & READ & Recupera el perfil estudiantil por matr\'icula junto con su recinto asignado. \\
+  sp\_students\_list & READ ALL & Lista de forma ordenada todos los estudiantes registrados y su recinto. \\
+  \rowcolor{parchment}
+  sp\_student\_update & UPDATE & Modifica datos personales, carrera, recinto y estado de actividad. \\
+  sp\_student\_delete & DELETE & Aplica baja l\'ogica (\texttt{active = FALSE}) preservando el historial acad\'emico. \\
+  \rowcolor{parchment}
+  sp\_grade\_upsert & UPSERT & Registra o actualiza parciales y determina el estado (\textit{Passed / In Progress / Failed}). \\
+  sp\_grades\_by\_student & READ & Retorna el historial completo de asignaturas y notas de una matr\'icula. \\
+  \rowcolor{parchment}
+  sp\_classroom\_create & CREATE & Da de alta un aula geolocalizada (edificio, piso, capacidad, latitud y longitud). \\
+  sp\_classrooms\_by\_campus & READ & Consulta aulas activas de un recinto espec\'ifico (Santo Domingo o Santiago). \\
+  \rowcolor{parchment}
+  sp\_classroom\_update & UPDATE & Actualiza atributos f\'isicos y coordenadas GPS de un aula existente. \\
+  sp\_classroom\_delete & DELETE & Ejecuta baja l\'ogica sobre un aula (\texttt{active = FALSE}). \\
+  \rowcolor{parchment}
+  sp\_probus\_sync & UPSERT & Sincroniza at\'omicamente perfil, materias JSON, aulas e inscripciones provenientes de Probus. \\
+  \bottomrule
+\end{tabularx}\par}
+
+% ============================================================================
+% SECCION 7: MODULO DE GEOLOCALIZACION DE AULAS
+% ============================================================================
+\clearpage
+\section{M\'odulo de Geolocalizaci\'on de Recintos y Aulas}
+
+El microservicio \codepill{crimson-campus} (\texttt{:8081}) modela los recintos de la universidad (\textbf{Recinto Santo Domingo — Sede Central}: $18.47186^\circ\,\text{N}, -69.93294^\circ\,\text{W}$; \textbf{Recinto Santiago}: $19.45170^\circ\,\text{N}, -70.69703^\circ\,\text{W}$), sus edificios y sus aulas con coordenadas exactas. Para calcular la distancia geod\'esica $d$ (en metros) entre la ubicaci\'on GPS del usuario $(\phi_1, \lambda_1)$ y cada recinto o aula $(\phi_2, \lambda_2)$, el servicio emplea la \textbf{f\'ormula de Haversine}:
+
+\begin{formulaBox}
+\[
+  a = \sin^2\!\left(\frac{\Delta\phi}{2}\right) + \cos(\phi_1)\cos(\phi_2)\sin^2\!\left(\frac{\Delta\lambda}{2}\right),
+  \qquad
+  d = 2R \cdot \operatorname{atan2}\!\left(\sqrt{a},\,\sqrt{1-a}\right)
+\]
+\vspace{-4pt}
+\begin{center}
+  {\footnotesize\color{textMuted}donde $R = 6{,}371{,}000\text{ m}$ representa el radio medio terrestre, $\Delta\phi = \phi_2 - \phi_1$ y $\Delta\lambda = \lambda_2 - \lambda_1$ (en radianes).}
+\end{center}
+\end{formulaBox}
+
+Al iniciar sesi\'on con Probus, el m\'odulo enlaza autom\'aticamente los c\'odigos de aula reales del horario del estudiante (tanto presenciales como virtuales) con su recinto correspondiente, estima el tiempo de caminata y ofrece apertura directa de rutas en Google Maps.
+
+% ============================================================================
+% SECCION 8: MODULO DE INTELIGENCIA ARTIFICIAL
+% ============================================================================
+\clearpage
+\section{M\'odulo de Asistente Institucional con Inteligencia Artificial}
+
+Para responder con precisi\'on las inquietudes institucionales de los estudiantes evitando consultas ajenas al entorno universitario (como redacci\'on de ensayos o entretenimiento), el servicio \codepill{crimson-assistant} aplica una arquitectura de \textbf{tres capas de control}:
+
+\vspace{0.25cm}
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.58cm,
+  layer/.style={
+    rectangle, rounded corners=3pt, draw=borderSubtle, fill=white,
+    text width=13.5cm, inner sep=9pt, font=\footnotesize
+  },
+  arr/.style={-{Stealth[length=2.2mm]}, thick, color=crimson}
+]
+  \node[layer, fill=crimsonLight, draw=crimsonBorder] (l1) {%
+    {\bfseries\color{crimson}Capa 1 — Filtro de Dominio y Control de Cuota (Servidor :8083):}
+    Aplica un l\'imite de 20 solicitudes/minuto por matr\'icula y verifica que la consulta pertenezca al dominio universitario (horarios, aulas, calificaciones, balance, calendario, procesos) o haga referencia a una asignatura inscrita. Rechaza solicitudes ajenas en $0\text{ ms}$ sin consumir tokens.
+  };
+  \node[layer, below=of l1] (l2) {%
+    {\bfseries\color{ink}Capa 2 — Contexto Acad\'emico Real e Instrucci\'on de Sistema Estricta:}
+    Compila en tiempo real el expediente estructurado del estudiante (perfil, horario, aulas, notas parciales, \'indice y balance) junto con —\textit{solo en sesiones autenticadas con Probus}— el Calendario Administrativo UNICDA 2026-3, prohibiendo al modelo inventar datos.
+  };
+  \node[layer, below=of l2, fill=parchment] (l3) {%
+    {\bfseries\color{ink}Capa 3 — Inferencia Controlada con Google Gemini (\texttt{gemini-3.5-flash-lite}):}
+    Invoca la API oficial de Gemini con \texttt{temperature = 0.15}, \texttt{thinkingLevel = MINIMAL} y \texttt{maxOutputTokens = 900}, garantizando respuestas r\'apidas, concisas y en el idioma activo de la sesi\'on (Espa\~nol o Ingl\'es).
+  };
+  \draw[arr] (l1) -- (l2);
+  \draw[arr] (l2) -- (l3);
+\end{tikzpicture}
+\end{center}
+\vspace{0.15cm}
+
+% ============================================================================
+% SECCION 9: CASOS DE USO Y MATRIZ DE TRAZABILIDAD
+% ============================================================================
+\clearpage
+\section{Casos de Uso y Matriz de Trazabilidad}
+
+\subsection{Casos de Uso Cr\'iticos}
+\begin{enumerate}
+  \item \textbf{CU-01 — Autenticaci\'on y Sincronizaci\'on Probus:} El estudiante ingresa a \texttt{/login}, selecciona \textit{Iniciar sesi\'on con Probus}, valida su identidad en el portal oficial \texttt{academy.icda.edu.do} y el sistema carga autom\'aticamente su expediente real en \texttt{/dashboard?synced=true}.
+  \item \textbf{CU-02 — Localizaci\'on Geoespacial de Aulas:} El estudiante abre \textit{Aulas y Campus}, selecciona \textit{Sede Central Santo Domingo} o \textit{Recinto Santiago}, actualiza su ubicaci\'on GPS y verifica la distancia exacta y posici\'on en mapa de sus aulas.
+  \item \textbf{CU-03 — Consulta al Asistente Institucional IA:} El estudiante pregunta por fechas de retiro, ex\'amenes finales, horario o balance pendiente; el servicio valida el dominio, consulta Gemini y devuelve una respuesta precisa basada en sus datos reales.
+  \item \textbf{CU-04 — Registro de Calificaciones (Docente):} El profesor registra evaluaciones parciales mediante \codepill{sp\_grade\_upsert}, recalculando de forma inmediata el promedio y estado de aprobaci\'on.
+  \item \textbf{CU-05 — Gesti\'on de Registro Estudiantil (Administrador):} El personal administrativo crea, actualiza o desactiva expedientes estudiantiles a trav\'es de los procedimientos \codepill{sp\_student\_*}.
+\end{enumerate}
+
+\needspace{9cm}
+\subsection{Matriz de Trazabilidad de Requisitos}
+\vspace{4pt}
+{\renewcommand{\arraystretch}{1.24}
+\footnotesize
+\noindent\begin{tabularx}{\textwidth}{@{}>{\bfseries\color{crimson}\raggedright\arraybackslash}p{2.3cm} >{\raggedright\arraybackslash}p{3.4cm} >{\ttfamily\scriptsize\raggedright\arraybackslash}p{4.6cm} >{\raggedright\arraybackslash}X@{}}
+  \toprule
+  \rowcolor{harvardBlack}\color{white}Requisitos & \color{white}\bfseries Microservicio & \color{white}\sffamily\bfseries Stored Procedures & \color{white}\bfseries M\'odulo Web \\
+  \midrule
+  RF-01, RF-03, RF-13 & \texttt{crimson-academics} (:8082) & sp\_student\_create, get, list, update, delete & \texttt{SignInPage}, \texttt{StudentDashboard} \\
+  \rowcolor{parchment}
+  RF-02, RF-10, RF-11 & \texttt{crimson-academics} + Bridge & sp\_probus\_sync & \texttt{ProbusSignInPopup}, \texttt{App.jsx}, \texttt{academicCalendar} \\
+  RF-04, RF-05 & \texttt{crimson-academics} (:8082) & sp\_probus\_sync & \texttt{CourseCatalog}, \texttt{TopNavbar} \\
+  \rowcolor{parchment}
+  RF-06, RF-07, RF-12 & \texttt{crimson-academics} (:8082) & sp\_grade\_upsert, sp\_grades\_by\_student & \texttt{StudentDashboard} \\
+  RF-08 & \texttt{crimson-campus} (:8081) & sp\_classroom\_create, update, delete, sp\_classrooms\_by\_campus & \texttt{CampusLocator} \\
+  \rowcolor{parchment}
+  RF-09, RF-14 & \texttt{crimson-assistant} (:8083) & sp\_grades\_by\_student + announcements / faq\_entries & \texttt{CrimsonAssistant}, \texttt{LanguageContext} \\
+  \bottomrule
+\end{tabularx}\par}
+
+\end{document}

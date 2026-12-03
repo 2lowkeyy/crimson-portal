@@ -1,0 +1,15 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: crimson-gateway
+
+services:
+  campus-url: ${CAMPUS_SERVICE_URL:http://localhost:8081}
+  academic-url: ${ACADEMIC_SERVICE_URL:http://localhost:8082}
+  assistant-url: ${ASSISTANT_SERVICE_URL:http://localhost:8083}
+
+logging:
+  level:
+    com.crimsonportal.gateway: INFO

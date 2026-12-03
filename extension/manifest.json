@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Crimson Portal — Probus Bridge",
+  "version": "2.0.0",
+  "description": "Synchronizes authenticated student schedules, grades, and balances from Probus Academy into Crimson Portal.",
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://academy.icda.edu.do/*",
+    "https://academydb.icda.edu.do/*",
+    "http://localhost:8080/*",
+    "http://localhost:8082/*",
+    "http://localhost:3000/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://academy.icda.edu.do/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "http://localhost:3000/*",
+        "http://127.0.0.1:3000/*"
+      ],
+      "js": [
+        "portal-bridge.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}
